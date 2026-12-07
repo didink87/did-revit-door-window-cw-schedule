@@ -1,0 +1,8 @@
+bin/
+obj/
+*.00??.rvt
+.superpowers/
+TestResults/
+*.user
+.vs/
+dist/

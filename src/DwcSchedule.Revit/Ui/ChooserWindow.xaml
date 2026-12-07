@@ -1,0 +1,16 @@
+<Window x:Class="DwcSchedule.Revit.Ui.ChooserWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DID Schedule" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <StackPanel Margin="16" MinWidth="240">
+        <TextBlock Text="What do you want to schedule?" Margin="0,0,0,10" />
+        <RadioButton x:Name="DoorButton" Content="_Door" Margin="0,0,0,6" />
+        <RadioButton x:Name="WindowButton" Content="_Window" Margin="0,0,0,6" />
+        <RadioButton x:Name="CurtainButton" Content="_Curtain Wall" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="OK" IsDefault="True" Width="80" Click="Ok" />
+            <Button Content="Cancel" IsCancel="True" Width="80" Margin="8,0,0,0" />
+        </StackPanel>
+    </StackPanel>
+</Window>

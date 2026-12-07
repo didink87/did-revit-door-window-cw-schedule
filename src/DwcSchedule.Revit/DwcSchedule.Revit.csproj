@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Configurations>Debug;Release</Configurations>
+    <RevitVersion>2026</RevitVersion>
+    <RootNamespace>DwcSchedule.Revit</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitVersion).*" ExcludeAssets="runtime" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitVersion).*" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <ProjectReference Include="..\DwcSchedule.Core\DwcSchedule.Core.csproj" />
+    <InternalsVisibleTo Include="DwcSchedule.Revit.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The command looks for the seed next to the add-in assembly. -->
+    <None Include="../../assets/DID_Seed_R2026.rvt" Link="DID_Seed_R2026.rvt" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="Resources\*.png" />
+  </ItemGroup>
+
+  <!-- Opt-in: dotnet build -p:InstallAddin=true copies the manifest into the user's Revit 2026 Addins folder.
+       Off by default so test runs and the user's own Revit never load an unfinished add-in by accident. -->
+  <Target Name="InstallAddin" AfterTargets="Build" Condition="'$(InstallAddin)' == 'true'">
+    <PropertyGroup>
+      <AddinDir>$(AppData)\Autodesk\Revit\Addins\$(RevitVersion)\</AddinDir>
+      <AddinText>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\DwcSchedule.addin').Replace('__ASSEMBLY__', '$(TargetPath)'))</AddinText>
+    </PropertyGroup>
+    <Warning Text="InstallAddin from Debug: slower add-in. Use -c Release." Condition="'$(Configuration)' == 'Debug'" />
+    <MakeDir Directories="$(AddinDir)" />
+    <WriteLinesToFile File="$(AddinDir)DwcSchedule.addin" Lines="$(AddinText)" Overwrite="true" />
+  </Target>
+
+</Project>

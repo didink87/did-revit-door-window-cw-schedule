@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>DID Door Window CW Schedule</Name>
+    <Assembly>__ASSEMBLY__</Assembly>
+    <AddInId>A97583B8-F651-47AC-8BAA-780AD6CF281C</AddInId>
+    <FullClassName>DwcSchedule.Revit.App</FullClassName>
+    <VendorId>DIDV</VendorId>
+    <VendorDescription>DID Door Window CW Schedule</VendorDescription>
+  </AddIn>
+</RevitAddIns>

@@ -1,0 +1,145 @@
+<Window x:Class="DwcSchedule.Revit.Ui.ScheduleWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="1000" Height="680" MinWidth="860" MinHeight="600"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <DockPanel Margin="12">
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" LastChildFill="False">
+            <Button Content="_Load settings..." Click="LoadSettings" Padding="10,3" />
+            <Button Content="_Save settings..." Click="SaveSettings" Padding="10,3" Margin="8,0,0,0" />
+            <Button DockPanel.Dock="Right" Content="Cancel" IsCancel="True" Width="90" Margin="8,0,0,0" />
+            <!-- Not the default button: Enter in the search box must not start a run. -->
+            <Button DockPanel.Dock="Right" Content="Create legends" Padding="14,3"
+                    IsEnabled="{Binding CanRun, Mode=OneWay}" Click="Create" />
+        </DockPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="430" />
+            </Grid.ColumnDefinitions>
+
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                    <ComboBox x:Name="SourceBox" DockPanel.Dock="Right" Width="100"
+                              DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding MarkSource}" />
+                    <TextBlock DockPanel.Dock="Right" Text="Code from:" Margin="10,0,6,0" VerticalAlignment="Center" />
+                    <TextBlock Text="Search:" Margin="0,0,6,0" VerticalAlignment="Center" />
+                    <TextBox ToolTip="Code, Mark or Element ID" VerticalContentAlignment="Center"
+                             Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
+                </DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                    <Button Content="Check all" Padding="8,1" Click="CheckAll" />
+                    <Button Content="Check none" Padding="8,1" Margin="6,0,0,0" Click="CheckNone" />
+                </StackPanel>
+
+                <Expander x:Name="SkippedExpander" DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                    <ListBox ItemsSource="{Binding Skipped, Mode=OneWay}" Height="90" />
+                </Expander>
+                <Expander x:Name="WarningsExpander" DockPanel.Dock="Bottom" Margin="0,6,0,0" IsExpanded="True">
+                    <ListBox ItemsSource="{Binding Warnings, Mode=OneWay}" MaxHeight="80"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Expander>
+
+                <DataGrid ItemsSource="{Binding Items, Mode=OneWay}" AutoGenerateColumns="False"
+                          CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="30">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Code" Binding="{Binding Code, Mode=OneWay}" IsReadOnly="True" />
+                        <DataGridTextColumn Header="Family: Type" Binding="{Binding FamilyType, Mode=OneWay}" IsReadOnly="True" Width="*" />
+                        <DataGridTextColumn Header="Size (mm)" Binding="{Binding Size, Mode=OneWay}" IsReadOnly="True" />
+                        <DataGridTextColumn Header="Count" Binding="{Binding Count, Mode=OneWay}" IsReadOnly="True" />
+                        <DataGridTextColumn Header="Mark" Binding="{Binding Marks, Mode=OneWay}" IsReadOnly="True" MaxWidth="90" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+
+            <DockPanel Grid.Column="2">
+                <GroupBox DockPanel.Dock="Bottom" Header="View" Padding="6" Margin="0,8,0,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Scale 1:" VerticalAlignment="Center" />
+                            <ComboBox Width="60" ItemsSource="{Binding Scales, Mode=OneWay}" SelectedItem="{Binding Scale}" />
+                            <TextBlock Text="Elevation:" Margin="12,0,6,0" VerticalAlignment="Center" />
+                            <ComboBox x:Name="SideBox" Width="85" DisplayMemberPath="Text" SelectedValuePath="Value"
+                                      SelectedValue="{Binding Interior}" />
+                            <TextBlock Text="Tag:" Margin="12,0,6,0" VerticalAlignment="Center" />
+                            <ComboBox x:Name="TagBox" Width="75" SelectedItem="{Binding TagStyle}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <CheckBox x:Name="FloorPlanBox" Content="Floor plan" IsChecked="{Binding FloorPlan}" Margin="0,0,16,0" />
+                            <CheckBox Content="Dimensions" IsChecked="{Binding Dimensions}" Margin="0,0,16,0" />
+                            <CheckBox Content="Frame" IsChecked="{Binding Frame}" />
+                        </StackPanel>
+                        <CheckBox Content="Section, 3D and sheet (uses assemblies)" IsChecked="{Binding AssemblyViews}" Margin="0,8,0,0"
+                                  ToolTip="Puts one element of each type into a Revit assembly and makes a sheet per type. Remove them with Remove DID assemblies." />
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox DockPanel.Dock="Bottom" Header="Title tag (field, prefix)" Padding="6" Margin="0,8,0,0">
+                    <ItemsControl x:Name="TitleSlots" ItemsSource="{Binding Title, Mode=OneWay}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="140" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox ItemsSource="{Binding DataContext.TitleFields, Mode=OneWay, RelativeSource={RelativeSource AncestorType=Window}}"
+                                              DisplayMemberPath="Label" SelectedValuePath="Key" SelectedValue="{Binding Key}" />
+                                    <TextBox Grid.Column="1" Margin="6,0,0,0" Text="{Binding Prefix, UpdateSourceTrigger=PropertyChanged}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </GroupBox>
+
+                <GroupBox Header="Table fields and labels" Padding="6">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Available" />
+                        <TextBlock Grid.Column="2" Text="In the table" />
+                        <ListBox x:Name="AvailableList" Grid.Row="1" DisplayMemberPath="Label"
+                                 ItemsSource="{Binding AvailableFields, Mode=OneWay}" MouseDoubleClick="AddField" />
+                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="6,0" Width="64" VerticalAlignment="Center">
+                            <Button Content="Add &gt;" Click="AddField" Margin="0,2" />
+                            <Button Content="&lt; Remove" Click="RemoveField" Margin="0,2" />
+                            <Button Content="Up" Click="MoveUp" Margin="0,10,0,2" />
+                            <Button Content="Down" Click="MoveDown" Margin="0,2" />
+                        </StackPanel>
+                        <ListBox x:Name="SelectedList" Grid.Row="1" Grid.Column="2" DisplayMemberPath="Label"
+                                 ItemsSource="{Binding SelectedFields, Mode=OneWay}" SelectionChanged="FieldSelected" />
+                        <DockPanel Grid.Row="2" Grid.Column="2" Margin="0,6,0,0">
+                            <TextBlock Text="Label:" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBox x:Name="LabelBox" IsEnabled="False" LostKeyboardFocus="CommitLabel" KeyDown="LabelKey" />
+                        </DockPanel>
+                    </Grid>
+                </GroupBox>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>
